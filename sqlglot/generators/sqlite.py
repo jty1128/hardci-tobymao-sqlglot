@@ -129,10 +129,14 @@ class SQLiteGenerator(generator.Generator):
     }
 
     def nullsafeeq_sql(self, expression: exp.NullSafeEQ) -> str:
-        return self.binary(expression, "IS")
+        if expression.args.get("sqlite_is"):
+            return self.binary(expression, "IS")
+        return self.binary(expression, "IS NOT DISTINCT FROM")
 
     def nullsafeneq_sql(self, expression: exp.NullSafeNEQ) -> str:
-        return self.binary(expression, "IS NOT")
+        if expression.args.get("sqlite_is"):
+            return self.binary(expression, "IS NOT")
+        return self.binary(expression, "IS DISTINCT FROM")
 
     TOKEN_MAPPING = {
         TokenType.AUTO_INCREMENT: "AUTOINCREMENT",
