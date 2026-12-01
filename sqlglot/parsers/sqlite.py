@@ -149,10 +149,11 @@ class SQLiteParser(parser.Parser):
             wrapped_in_not = True
 
         if isinstance(is_node, exp.Is) and not isinstance(
-            is_node.expression, (exp.Null, exp.Boolean)
+            is_node.expression, (exp.Null, exp.Boolean, exp.Paren)
         ):
             cls = exp.NullSafeNEQ if wrapped_in_not else exp.NullSafeEQ
-            this = cls(this=is_node.this, expression=is_node.expression)
+            this = self.expression(cls(this=is_node.this, expression=is_node.expression))
+            this.meta["sqlite_is"] = True
 
         return this
 
